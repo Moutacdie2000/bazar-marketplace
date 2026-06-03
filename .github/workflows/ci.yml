@@ -1,0 +1,76 @@
+name: CI
+
+# Intégration continue : installe les dépendances, vérifie que les migrations
+# se génèrent et s'appliquent proprement sur PostgreSQL, puis exécute la suite
+# de tests pytest (SQLite + Celery eager).
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: bazar
+          POSTGRES_USER: bazar
+          POSTGRES_PASSWORD: bazar
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U bazar"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      DJANGO_SECRET_KEY: ci-secret-key
+      DJANGO_DEBUG: "1"
+      POSTGRES_DB: bazar
+      POSTGRES_USER: bazar
+      POSTGRES_PASSWORD: bazar
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      REDIS_URL: redis://localhost:6379/0
+      CELERY_BROKER_URL: redis://localhost:6379/1
+      CELERY_RESULT_BACKEND: redis://localhost:6379/2
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Mise en place de Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Installation des dépendances
+        run: pip install -r requirements-dev.txt
+
+      - name: Migrations sur PostgreSQL réel (chemin de production)
+        # Valide que les migrations se génèrent et s'appliquent proprement
+        # sur une vraie base PostgreSQL (avec SearchVectorField + index GIN).
+        run: |
+          python manage.py makemigrations --noinput
+          python manage.py migrate --noinput
+
+      - name: Données de démonstration (idempotence)
+        run: python manage.py seed
+
+      - name: Suite de tests (pytest)
+        run: pytest

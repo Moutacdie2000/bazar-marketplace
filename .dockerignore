@@ -1,0 +1,20 @@
+# Évite de copier des fichiers inutiles dans l'image Docker.
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.git/
+.gitignore
+.github/
+*.md
+!README.md
+.env
+.env.*
+!.env.example
+db.sqlite3
+/media/
+/staticfiles/
+.pytest_cache/
+.coverage
+htmlcov/
+.DS_Store

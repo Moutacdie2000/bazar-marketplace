@@ -1,0 +1,109 @@
+# === Bazar — orchestration locale (docker compose up) ===
+# Lance l'ensemble de la stack : PostgreSQL, Redis, le serveur ASGI (Daphne),
+# le worker Celery et le planificateur Celery beat.
+#
+# Aucune configuration manuelle n'est nécessaire : sans clés Stripe, le
+# paiement passe en MODE DÉMO et `docker compose up` fournit une API peuplée.
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-bazar}
+      POSTGRES_USER: ${POSTGRES_USER:-bazar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bazar}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bazar}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Serveur web/ASGI : applique migrations + seed au démarrage, puis Daphne.
+  web:
+    build: .
+    command: ["daphne", "-b", "0.0.0.0", "-p", "8000", "bazar.asgi:application"]
+    environment: &django_env
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-docker-demo-secret-key}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-1}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,0.0.0.0,web}
+      POSTGRES_DB: ${POSTGRES_DB:-bazar}
+      POSTGRES_USER: ${POSTGRES_USER:-bazar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bazar}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/1
+      CELERY_RESULT_BACKEND: redis://redis:6379/2
+      # Laisser vide => MODE DÉMO (paiement simulé, aucun appel réseau Stripe).
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_PUBLISHABLE_KEY: ${STRIPE_PUBLISHABLE_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:-bazar-demo-2026}
+    volumes:
+      - media_data:/app/media
+    ports:
+      - "8001:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      # L'API est saine dès qu'un endpoint interrogeant la base répond 200
+      # (preuve que les migrations sont passées et que le service tourne).
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/api/categories/').status==200 else 1)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 45s
+
+  # Worker Celery : exécute les tâches asynchrones (notifications, paiements…).
+  worker:
+    build: .
+    command: ["celery", "-A", "bazar", "worker", "-l", "info"]
+    environment:
+      <<: *django_env
+      # Le worker ne doit ni migrer ni semer : le web s'en charge.
+      RUN_MIGRATIONS: "0"
+      RUN_SEED: "0"
+      RUN_COLLECTSTATIC: "0"
+    volumes:
+      - media_data:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+
+  # Planificateur Celery beat : déclenche les tâches périodiques.
+  beat:
+    build: .
+    command: ["celery", "-A", "bazar", "beat", "-l", "info"]
+    environment:
+      <<: *django_env
+      RUN_MIGRATIONS: "0"
+      RUN_SEED: "0"
+      RUN_COLLECTSTATIC: "0"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  media_data:
