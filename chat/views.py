@@ -10,7 +10,6 @@ reçoivent immédiatement.
 
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
-from django.db.models import Count
 from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -54,17 +53,18 @@ class ConversationViewSet(viewsets.ModelViewSet):
         recipient_id = serializer.validated_data["recipient"]
         service_id = serializer.validated_data.get("service")
 
-        # Recherche une conversation existante regroupant exactement ces deux
-        # participants (et le même service, le cas échéant).
-        existing = (
+        # Recherche une conversation existante regroupant ces deux participants
+        # (et le même service, le cas échéant). Les conversations sont à deux,
+        # donc « contient les deux interlocuteurs » suffit à l'identifier.
+        # NB : on évite annotate(Count(...)) après deux .filter() sur la même
+        # relation M2M, qui fausse le comptage (jointures filtrées).
+        conversation = (
             Conversation.objects.filter(participants=request.user)
             .filter(participants__id=recipient_id)
-            .annotate(n=Count("participants"))
-            .filter(n=2)
+            .filter(service_id=service_id)
+            .distinct()
+            .first()
         )
-        if service_id:
-            existing = existing.filter(service_id=service_id)
-        conversation = existing.first()
 
         if conversation is None:
             conversation = Conversation.objects.create(service_id=service_id)
