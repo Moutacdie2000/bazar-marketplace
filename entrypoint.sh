@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# === Bazar — script d'entrée du conteneur web ===
+# === Bazar, script d'entrée du conteneur web ===
 # 1. Attend que PostgreSQL soit prêt.
 # 2. Génère et applique les migrations.
 # 3. Peuple la base de démonstration (idempotent).

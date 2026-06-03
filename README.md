@@ -1,4 +1,4 @@
-# Bazar — Marketplace de services (Django)
+# Bazar, Marketplace de services (Django)
 
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![Django](https://img.shields.io/badge/Django-5.1-092E20?logo=django&logoColor=white)
@@ -28,7 +28,7 @@ admin**, **tâches asynchrones (Celery + Redis)**, **WebSockets temps réel
 
 ## 🖼️ Aperçu
 
-API documentée (**Swagger** / drf-spectacular), **API navigable** (DRF) et **admin Django** — le tout peuplé par le seed dès `docker compose up` :
+API documentée (**Swagger** / drf-spectacular), **API navigable** (DRF) et **admin Django**, le tout peuplé par le seed dès `docker compose up` :
 
 | Swagger (OpenAPI) | API navigable (DRF) | Admin Django |
 |---|---|---|
@@ -138,7 +138,7 @@ Points de conception notables :
 
 ## Endpoints clés de l'API
 
-Base : `/api/` — documentation interactive : **`/api/docs/`** (Swagger UI),
+Base : `/api/`, documentation interactive : **`/api/docs/`** (Swagger UI),
 schéma brut : `/api/schema/`.
 
 ### Authentification
@@ -198,8 +198,8 @@ Tâches **planifiées** (`celery beat`, voir `bazar/celery.py`) :
 
 | Tâche | Planification |
 |---|---|
-| `notifications.tasks.send_weekly_digest` | **Lundi 8h00** — résumé hebdomadaire par e-mail |
-| `orders.tasks.reconcile_payments` | **Toutes les 15 min** — libère les commandes livrées non contestées |
+| `notifications.tasks.send_weekly_digest` | **Lundi 8h00**, résumé hebdomadaire par e-mail |
+| `orders.tasks.reconcile_payments` | **Toutes les 15 min**, libère les commandes livrées non contestées |
 
 > En test, Celery tourne en mode **eager** (`CELERY_TASK_ALWAYS_EAGER`) : les
 > tâches s'exécutent de façon synchrone, sans worker ni broker.
@@ -273,11 +273,11 @@ Services lancés par `docker-compose.yml` :
 
 | Service | Image / rôle |
 |---|---|
-| `db` | `postgres:16` — base de données |
-| `redis` | `redis:7` — cache, channel layer, broker Celery |
+| `db` | `postgres:16`, base de données |
+| `redis` | `redis:7`, cache, channel layer, broker Celery |
 | `web` | Daphne (ASGI) sur le port **8000** ; migrate + seed au démarrage |
-| `worker` | `celery worker` — tâches asynchrones |
-| `beat` | `celery beat` — tâches planifiées |
+| `worker` | `celery worker`, tâches asynchrones |
+| `beat` | `celery beat`, tâches planifiées |
 
 ---
 
@@ -307,7 +307,7 @@ celery -A bazar beat -l info
 
 La suite utilise **pytest** + **factory_boy**. Par défaut elle tourne sur
 **SQLite en mémoire** avec **Celery en mode eager** et une **couche de canaux
-en mémoire** — donc **sans aucun service externe** (rapide et reproductible).
+en mémoire**, donc **sans aucun service externe** (rapide et reproductible).
 
 ```bash
 pip install -r requirements-dev.txt
@@ -323,7 +323,7 @@ de bout en bout** (connexion JWT, diffusion, persistance).
 
 > **Recherche plein-texte & SQLite.** `SearchVector` est propre à PostgreSQL.
 > En test (SQLite), les vues basculent automatiquement sur un repli
-> `icontains` — c'est ce repli qui est testé. Le **comportement plein-texte
+> `icontains`, c'est ce repli qui est testé. Le **comportement plein-texte
 > PostgreSQL** est validé en conditions réelles via `docker compose` (et la CI
 > applique les migrations sur un vrai PostgreSQL). Voir
 > `bazar/settings_test.py` pour le détail de ce choix.
@@ -342,12 +342,12 @@ Mot de passe commun : **`bazar-demo-2026`** (variable `SEED_DEMO_PASSWORD`).
 | Clients | `emma@bazar.demo`, `farid@bazar.demo`, `greta@bazar.demo` | client |
 
 La commande crée aussi des catégories, ~13 services, des commandes (dont des
-terminées), des avis et une conversation — pour que l'API **et** l'admin
+terminées), des avis et une conversation, pour que l'API **et** l'admin
 soient immédiatement parlants.
 
 ---
 
 ## Licence
 
-Distribué sous licence **MIT** — voir le fichier [`LICENSE`](LICENSE).
+Distribué sous licence **MIT**, voir le fichier [`LICENSE`](LICENSE).
 © 2026 Noumabeu Moutacdie Jordan.

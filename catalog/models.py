@@ -6,7 +6,7 @@ proposés par les prestataires. La recherche plein-texte PostgreSQL
 s'appuie sur un champ `SearchVectorField` indexé (GIN), tenu à jour
 par les vues lors de la création/modification d'un service.
 
-Important — portabilité des tests : `SearchVectorField` et `GinIndex` sont
+Important, portabilité des tests : `SearchVectorField` et `GinIndex` sont
 spécifiques à PostgreSQL. Pour permettre une suite de tests rapide sur
 SQLite (sans service externe), ces éléments ne sont définis que lorsque la
 base configurée est PostgreSQL. Sur SQLite, le champ et l'index n'existent

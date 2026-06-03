@@ -95,20 +95,20 @@ def release_funds(order) -> bool:
     de la configuration Connect choisie ; on garde l'interface simple.
     """
     if order.is_demo_payment or settings.STRIPE_DEMO_MODE:
-        logger.info("Libération DÉMO des fonds — commande #%s", order.pk)
+        logger.info("Libération DÉMO des fonds, commande #%s", order.pk)
         return True
 
     # En « destination charge », le transfert est automatique à la capture ;
     # cette fonction reste le point d'extension pour un modèle « separate
     # charges & transfers » (stripe.Transfer.create) si besoin.
-    logger.info("Fonds réputés libérés — commande #%s", order.pk)
+    logger.info("Fonds réputés libérés, commande #%s", order.pk)
     return True
 
 
 def refund_payment(order) -> bool:
     """Rembourse le paiement d'une commande (annulation)."""
     if order.is_demo_payment or settings.STRIPE_DEMO_MODE:
-        logger.info("Remboursement DÉMO — commande #%s", order.pk)
+        logger.info("Remboursement DÉMO, commande #%s", order.pk)
         return True
 
     import stripe
@@ -116,5 +116,5 @@ def refund_payment(order) -> bool:
     stripe.api_key = settings.STRIPE_SECRET_KEY
     if order.payment_reference:
         stripe.Refund.create(payment_intent=order.payment_reference)
-        logger.info("Remboursement Stripe — commande #%s", order.pk)
+        logger.info("Remboursement Stripe, commande #%s", order.pk)
     return True

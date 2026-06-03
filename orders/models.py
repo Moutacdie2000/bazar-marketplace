@@ -102,7 +102,7 @@ class Order(models.Model):
         ]
 
     def __str__(self) -> str:
-        return f"Commande #{self.pk} — {self.service_id} ({self.status})"
+        return f"Commande #{self.pk}, {self.service_id} ({self.status})"
 
     @property
     def provider_payout(self) -> Decimal:

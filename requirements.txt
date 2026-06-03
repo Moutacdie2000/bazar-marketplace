@@ -1,4 +1,4 @@
-# === Bazar — dépendances de production ===
+# === Bazar, dépendances de production ===
 # Versions épinglées, compatibles Python 3.12.
 
 # Framework web

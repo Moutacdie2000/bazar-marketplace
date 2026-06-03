@@ -1,4 +1,4 @@
-# === Bazar — orchestration locale (docker compose up) ===
+# === Bazar, orchestration locale (docker compose up) ===
 # Lance l'ensemble de la stack : PostgreSQL, Redis, le serveur ASGI (Daphne),
 # le worker Celery et le planificateur Celery beat.
 #

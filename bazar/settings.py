@@ -125,7 +125,7 @@ ASGI_APPLICATION = "bazar.asgi.application"
 
 
 # ---------------------------------------------------------------------------
-# Base de données — PostgreSQL via variables d'environnement
+# Base de données, PostgreSQL via variables d'environnement
 # ---------------------------------------------------------------------------
 DATABASES = {
     "default": {
@@ -186,7 +186,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
 # ---------------------------------------------------------------------------
-# Cache — Redis
+# Cache, Redis
 # ---------------------------------------------------------------------------
 REDIS_URL = env("REDIS_URL", "redis://redis:6379/0")
 
@@ -200,7 +200,7 @@ CACHES = {
 
 
 # ---------------------------------------------------------------------------
-# Channels — couche de canaux Redis (WebSockets temps réel)
+# Channels, couche de canaux Redis (WebSockets temps réel)
 # ---------------------------------------------------------------------------
 CHANNEL_LAYERS = {
     "default": {
@@ -272,7 +272,7 @@ SPECTACULAR_SETTINGS = {
 
 
 # ---------------------------------------------------------------------------
-# Celery — file de tâches asynchrones (broker/result via Redis)
+# Celery, file de tâches asynchrones (broker/result via Redis)
 # ---------------------------------------------------------------------------
 CELERY_BROKER_URL = env("CELERY_BROKER_URL", "redis://redis:6379/1")
 CELERY_RESULT_BACKEND = env("CELERY_RESULT_BACKEND", "redis://redis:6379/2")
@@ -287,7 +287,7 @@ CELERY_TASK_EAGER_PROPAGATES = True
 
 
 # ---------------------------------------------------------------------------
-# Stripe — clés optionnelles. Si absentes => MODE DÉMO (paiement simulé).
+# Stripe, clés optionnelles. Si absentes => MODE DÉMO (paiement simulé).
 # ---------------------------------------------------------------------------
 STRIPE_SECRET_KEY = env("STRIPE_SECRET_KEY", "")
 STRIPE_PUBLISHABLE_KEY = env("STRIPE_PUBLISHABLE_KEY", "")
@@ -297,7 +297,7 @@ STRIPE_DEMO_MODE = not bool(STRIPE_SECRET_KEY)
 
 
 # ---------------------------------------------------------------------------
-# E-mail — backend console par défaut (les e-mails s'affichent dans les logs)
+# E-mail, backend console par défaut (les e-mails s'affichent dans les logs)
 # ---------------------------------------------------------------------------
 EMAIL_BACKEND = env(
     "DJANGO_EMAIL_BACKEND",
@@ -313,7 +313,7 @@ SEED_DEMO_PASSWORD = env("SEED_DEMO_PASSWORD", "bazar-demo-2026")
 
 
 # ---------------------------------------------------------------------------
-# Journalisation — sortie console lisible (utile dans Docker)
+# Journalisation, sortie console lisible (utile dans Docker)
 # ---------------------------------------------------------------------------
 LOGGING = {
     "version": 1,

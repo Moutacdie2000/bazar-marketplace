@@ -1,4 +1,4 @@
-# === Bazar — dépendances de développement et de test ===
+# === Bazar, dépendances de développement et de test ===
 -r requirements.txt
 
 pytest==8.3.4

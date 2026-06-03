@@ -1,4 +1,4 @@
-# === Bazar — image de production légère ===
+# === Bazar, image de production légère ===
 FROM python:3.12-slim
 
 # Réglages Python : pas de .pyc, sortie non bufferisée (logs immédiats).
