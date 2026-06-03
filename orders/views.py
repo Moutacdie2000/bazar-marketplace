@@ -28,6 +28,7 @@ from .models import Order
 from .payments import create_escrow_payment, refund_payment
 from .permissions import IsOrderParticipant
 from .serializers import OrderCreateSerializer, OrderSerializer
+from .throttling import OrderCreateRateThrottle
 from .tasks import finalize_payment, release_order_funds
 
 import logging
@@ -47,9 +48,10 @@ class OrderViewSet(viewsets.ModelViewSet):
         return OrderSerializer
 
     def get_throttles(self):
-        # Limite spécifique à la création de commandes.
+        # Limite dédiée à la création de commandes via un throttle explicite
+        # (voir orders/throttling.py), indépendant de la configuration globale.
         if self.action == "create":
-            self.throttle_scope = "order_create"
+            return [OrderCreateRateThrottle()]
         return super().get_throttles()
 
     def get_queryset(self):

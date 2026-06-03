@@ -4,7 +4,6 @@ sérialiseur de commande, et accès aux notifications.
 """
 
 import pytest
-from django.test import override_settings
 from django.urls import reverse
 from rest_framework.test import APIClient
 
@@ -80,27 +79,20 @@ def test_serializer_avis_refuse_note_hors_bornes(client_user, service):
     assert "rating" in serializer.errors
 
 
-@override_settings(
-    REST_FRAMEWORK={
-        "DEFAULT_AUTHENTICATION_CLASSES": (
-            "rest_framework_simplejwt.authentication.JWTAuthentication",
-            "rest_framework.authentication.SessionAuthentication",
-        ),
-        "DEFAULT_THROTTLE_CLASSES": (
-            "rest_framework.throttling.ScopedRateThrottle",
-        ),
-        "DEFAULT_THROTTLE_RATES": {"order_create": "2/min"},
-        "DEFAULT_PAGINATION_CLASS": (
-            "rest_framework.pagination.PageNumberPagination"
-        ),
-        "PAGE_SIZE": 12,
-    }
-)
-def test_throttling_creation_commande(service):
+def test_throttling_creation_commande(service, monkeypatch):
     """
-    Au-delà de la limite (2/min) sur la création de commandes, l'API renvoie
+    Au-delà de la limite sur la création de commandes, l'API renvoie
     429 Too Many Requests (limitation de débit DRF).
     """
+    from django.core.cache import cache
+
+    from orders.throttling import OrderCreateRateThrottle
+
+    # Taux abaissé à 2/min pour le test, de façon déterministe (attribut de
+    # classe surchargé via monkeypatch), puis cache de throttle remis à zéro.
+    monkeypatch.setattr(OrderCreateRateThrottle, "rate", "2/min")
+    cache.clear()
+
     buyer = ClientFactory()
     client = APIClient()
     client.force_authenticate(user=buyer)
